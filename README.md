@@ -35,6 +35,9 @@ of the way.
 - **GPU** load, **VRAM** and **GPU temperature** via NVIDIA NVML (ships with the driver — nothing to install).
 - **Always on top & click-through**: it never steals focus or blocks a click. Stays visible over borderless/windowed games.
 - **Horizontal or vertical**: one compact row, or one metric per line like a classic in-game OSD.
+- **Liquid Glass** (optional): a see-through, blurred glass bar with a thin bright rim, like macOS Tahoe — the
+  desktop or game shows through while the numbers stay crisp. With *Real refraction* the edges bend what is
+  behind them like a lens (the bar then stays out of screenshots and recordings).
 - **Settings window** with a live preview: metrics and their order, themes, colours, font, opacity, corners,
   display, corner or free placement, start with Windows. Every change shows on the real bar instantly.
 - **One-click updates**: MiniStats notices new releases on its own, and *Update now* downloads, verifies
@@ -64,7 +67,7 @@ Windows** MiniStats registers a logon task that launches it elevated, so you wil
 | Page | What you can change |
 | --- | --- |
 | **Metrics** | Turn each metric on or off and move it up or down — the bar follows the list order. Refresh rate. |
-| **Appearance** | Horizontal or vertical layout, one-click themes (Midnight, Daylight, Nord, Mono), any installed font, text size, opacity, corner radius, and every colour through a palette or hex code. |
+| **Appearance** | Horizontal or vertical layout, one-click themes (Midnight, Daylight, Nord, Mono), any installed font, text size, opacity, Liquid Glass and its tint, corner radius, and every colour through a palette or hex code. |
 | **Position** | Display, a clickable corner map, *Drag to place* for a free position, and the distance from the screen edge. |
 | **General** | Updates (*Check now*, *Update to vX*, what's new, automatic checks), FPS counter status with *Restart as administrator*, *Start with Windows*, the settings file, version info. |
 
@@ -117,6 +120,9 @@ font=Segoe UI
 font_size=10
 opacity=0.88
 corner_radius=8
+glass=false
+glass_tint=0.35
+glass_refraction=false
 layout=horizontal
 background=#18181C
 color_label=#9696A2
@@ -145,6 +151,9 @@ y=
 | `font`, `font_size` | `Segoe UI`, `10` | Any installed font; size in points. |
 | `opacity` | `0.88` | `0.2` – `1.0`. |
 | `corner_radius` | `8` | `0` for square corners. |
+| `glass` | `false` | `true` for the Liquid Glass look: Windows blurs what is behind the bar. `opacity` is not used then. |
+| `glass_tint` | `0.35` | `0` (clear glass) – `1` (solid `background` colour). Only with `glass=true`. With refraction it also sets the blur: lower = clearer glass and a more visible bend. |
+| `glass_refraction` | `false` | `true` bends what is behind the edges like a lens. MiniStats reads the screen under itself (up to 30 times a second, skipped while nothing changes), so it hides itself from screenshots and recordings. Needs Windows 10 2004 or later; otherwise plain glass is used. |
 | `layout` | `horizontal` | `horizontal` (one row) or `vertical` (one metric per line, values right-aligned). |
 | `background`, `color_*` | see above | Hex colours. `color_label` is used for the `FPS` / `CPU` / … captions. |
 | `check_updates` | `true` | Look for new releases in the background. Installing always needs your click. |

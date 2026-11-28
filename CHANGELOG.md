@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Liquid Glass** look (*Appearance › Liquid Glass*, `glass=true`): Windows blurs whatever is behind the bar, a
+  light tint of the background colour lies over it (*Glass tint*, `glass_tint`), and a thin specular rim — bright
+  from the top-left, a faint reflection at the bottom-right — follows the rounded corners, after the WacOS / macOS
+  Tahoe glass. Text stays crisp with a soft shadow on dark glass.
+- **Real refraction** (*Appearance › Real refraction*, `glass_refraction=true`): the glass edges bend what is behind
+  them like a lens — the WacOS lens ported over: a convex squircle bezel through Snell's law (n = 1.5), 180 %
+  saturation and a slight chromatic fringe. MiniStats reads the screen under itself up to 30 times a second (a frame
+  whose screen did not change is skipped; about 2.4 ms per redrawn frame) and therefore excludes itself from
+  screenshots and recordings.
+- `--render ... --behind picture.png` renders the bar over a picture, refracted when `glass_refraction=true`.
+
 ## v1.3.1 - 2026-11-20
 
 ### Fixed

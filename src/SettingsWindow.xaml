@@ -610,6 +610,28 @@
                     <Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="20" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Margin="16,0,0,0"/>
                     <TextBlock x:Name="OpacityText" Grid.Column="2" Style="{StaticResource Value}"/>
                   </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Liquid Glass" Style="{StaticResource CardTitle}"/>
+                      <TextBlock Text="See-through, blurred glass with a bright rim, like macOS Tahoe. Replaces Opacity." Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                    <CheckBox x:Name="GlassSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="260"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Glass tint" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                    <Slider x:Name="TintSlider" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Margin="16,0,0,0"/>
+                    <TextBlock x:Name="TintText" Grid.Column="2" Style="{StaticResource Value}"/>
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Real refraction" Style="{StaticResource CardTitle}"/>
+                      <TextBlock Text="The glass edges bend what is behind them, like WacOS. MiniStats then no longer shows in screenshots or recordings." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <CheckBox x:Name="RefractionSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                  </Grid>
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="260"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Corner radius" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>

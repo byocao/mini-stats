@@ -147,6 +147,34 @@ partial class SettingsWindow
 
             f.OpacitySlider.Value = 50; Pump();
             check("opacity slider previews 50 %", Math.Abs(host.LastPreview.Opacity - 0.5) < 0.001 && f.OpacityText.Text == "50 %");
+            // Liquid Glass
+            check("glass is off by default and its tint slider disabled", f.GlassSwitch.IsChecked != true && !f.TintSlider.IsEnabled && f.OpacitySlider.IsEnabled && !f.RefractionSwitch.IsEnabled);
+            f.GlassSwitch.IsChecked = true; Pump();
+            check("glass switch previews glass and swaps Opacity for Glass tint", host.LastPreview.Glass && !f.OpacitySlider.IsEnabled && f.TintSlider.IsEnabled);
+            f.TintSlider.Value = 20; Pump();
+            check("glass tint previews 20 %", Math.Abs(host.LastPreview.GlassTint - 0.2) < 0.001 && f.TintText.Text == "20 %");
+            var gcfg = host.LastPreview.Clone();
+            using (var bar = RenderCli.RenderBar(gcfg, Snapshot.Sample().ToParts(gcfg.Items), 1f))
+            {
+                int body = bar.GetPixel(bar.Width / 2, 2).A; // between rim and text: tint only
+                check("glass bar has clear corners and a see-through body",
+                    bar.GetPixel(0, 0).A == 0 && body > 0 && body < 200);
+            }
+            string ini = Path.Combine(Path.GetTempPath(), "ministats-selftest-glass.ini");
+            File.WriteAllText(ini, gcfg.Serialize());
+            var back = new Config(ini);
+            File.Delete(ini);
+            check("glass and glass_tint survive a save and reload", back.Glass && Math.Abs(back.GlassTint - 0.2) < 0.001 && !back.GlassRefraction);
+            f.RefractionSwitch.IsChecked = true; Pump();
+            check("refraction switch previews glass_refraction", host.LastPreview.GlassRefraction);
+            File.WriteAllText(ini, host.LastPreview.Serialize());
+            back = new Config(ini);
+            File.Delete(ini);
+            check("glass_refraction survives a save and reload", back.GlassRefraction);
+            f.RefractionSwitch.IsChecked = false; Pump();
+            f.GlassSwitch.IsChecked = false; Pump();
+            check("turning glass off brings Opacity back", !host.LastPreview.Glass && f.OpacitySlider.IsEnabled && !f.TintSlider.IsEnabled && !f.RefractionSwitch.IsEnabled);
+
             f.RadiusSlider.Value = 0; Pump();
             check("radius 0 previews square corners", host.LastPreview.CornerRadius == 0);
             check("horizontal layout is selected by default", f.LayoutH.IsChecked == true);

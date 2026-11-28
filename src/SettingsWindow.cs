@@ -80,13 +80,14 @@ partial class SettingsWindow
     // ------------------------------------------------------------------ named elements
     RadioButton[] nav = new RadioButton[4];
     FrameworkElement[] pages = new FrameworkElement[4];
-    TextBlock PageTitle, PageSub, PreviewEmpty, IntervalText, FontSizeText, OpacityText, RadiusText, MarginText,
+    TextBlock PageTitle, PageSub, PreviewEmpty, IntervalText, FontSizeText, OpacityText, RadiusText, MarginText, TintText,
               FpsPillText, FpsBadgeText, FpsHint, StartupHint, ConfigPathText, AboutText, VersionText, DragText, ColorPopupTitle;
     Image PreviewImage, Logo;
     StackPanel MetricRows, DirtyHint;
     WrapPanel ThemeTiles, Palette;
     System.Windows.Controls.Primitives.UniformGrid ColorChips;
-    Slider IntervalSlider, FontSizeSlider, OpacitySlider, RadiusSlider, MarginSlider;
+    Slider IntervalSlider, FontSizeSlider, OpacitySlider, RadiusSlider, MarginSlider, TintSlider;
+    CheckBox GlassSwitch, RefractionSwitch;
     ComboBox FontCombo, MonitorCombo;
     Popup ColorPopup;
     TextBox HexBox;
@@ -130,6 +131,8 @@ partial class SettingsWindow
         FontSizeSlider = E<Slider>("FontSizeSlider"); FontSizeText = E<TextBlock>("FontSizeText");
         OpacitySlider = E<Slider>("OpacitySlider"); OpacityText = E<TextBlock>("OpacityText");
         RadiusSlider = E<Slider>("RadiusSlider"); RadiusText = E<TextBlock>("RadiusText");
+        GlassSwitch = E<CheckBox>("GlassSwitch"); TintSlider = E<Slider>("TintSlider"); TintText = E<TextBlock>("TintText");
+        RefractionSwitch = E<CheckBox>("RefractionSwitch");
         ColorChips = E<System.Windows.Controls.Primitives.UniformGrid>("ColorChips"); ColorPopup = E<Popup>("ColorPopup"); ColorPopupTitle = E<TextBlock>("ColorPopupTitle");
         Palette = E<WrapPanel>("Palette"); HexBox = E<TextBox>("HexBox"); SystemPickerBtn = E<Button>("SystemPickerBtn");
         MonitorCombo = E<ComboBox>("MonitorCombo"); ScreenMock = E<Border>("ScreenMock"); CustomBadge = E<Border>("CustomBadge");
@@ -247,6 +250,11 @@ partial class SettingsWindow
         FontSizeSlider.ValueChanged += delegate { FontSizeText.Text = FontSizeSlider.Value.ToString("0.#", CultureInfo.InvariantCulture) + " pt"; OnChanged(); };
         OpacitySlider.ValueChanged += delegate { OpacityText.Text = Math.Round(OpacitySlider.Value) + " %"; OnChanged(); };
         RadiusSlider.ValueChanged += delegate { RadiusText.Text = Math.Round(RadiusSlider.Value) + " px"; OnChanged(); };
+        TintSlider.ValueChanged += delegate { TintText.Text = Math.Round(TintSlider.Value) + " %"; OnChanged(); };
+        GlassSwitch.Checked += delegate { SyncGlassControls(); OnChanged(); };
+        GlassSwitch.Unchecked += delegate { SyncGlassControls(); OnChanged(); };
+        RefractionSwitch.Checked += delegate { OnChanged(); };
+        RefractionSwitch.Unchecked += delegate { OnChanged(); };
         MarginSlider.ValueChanged += delegate { MarginText.Text = Math.Round(MarginSlider.Value) + " px"; OnChanged(); };
         FontCombo.SelectionChanged += delegate { OnChanged(); };
         MonitorCombo.SelectionChanged += delegate { UpdateScreenMock(); OnChanged(); };
@@ -307,6 +315,15 @@ partial class SettingsWindow
         };
     }
 
+    // glass ignores Opacity and uses the tint instead
+    void SyncGlassControls()
+    {
+        bool glass = GlassSwitch.IsChecked == true;
+        OpacitySlider.IsEnabled = !glass;
+        TintSlider.IsEnabled = glass;
+        RefractionSwitch.IsEnabled = glass;
+    }
+
     static void Run(string file, string args)
     {
         try { if (args == null) Process.Start(file); else Process.Start(file, args); } catch { }
@@ -335,6 +352,10 @@ partial class SettingsWindow
         FontSizeSlider.Value = Clamp(work.FontSize, 7, 20);
         OpacitySlider.Value = Clamp(Math.Round(work.Opacity * 100), 20, 100);
         RadiusSlider.Value = Clamp(work.CornerRadius, 0, 20);
+        GlassSwitch.IsChecked = work.Glass;
+        TintSlider.Value = Clamp(Math.Round(work.GlassTint * 100), 0, 100);
+        RefractionSwitch.IsChecked = work.GlassRefraction;
+        SyncGlassControls();
         (work.Layout == "vertical" ? LayoutV : LayoutH).IsChecked = true;
         RefreshColors();
 
@@ -361,6 +382,7 @@ partial class SettingsWindow
         FontSizeText.Text = FontSizeSlider.Value.ToString("0.#", CultureInfo.InvariantCulture) + " pt";
         OpacityText.Text = Math.Round(OpacitySlider.Value) + " %";
         RadiusText.Text = Math.Round(RadiusSlider.Value) + " px";
+        TintText.Text = Math.Round(TintSlider.Value) + " %";
         MarginText.Text = Math.Round(MarginSlider.Value) + " px";
         SyncThemeTiles();
         RefreshPreview();
@@ -377,6 +399,9 @@ partial class SettingsWindow
         work.FontSize = (float)FontSizeSlider.Value;
         work.Opacity = Math.Round(OpacitySlider.Value) / 100.0;
         work.CornerRadius = (int)Math.Round(RadiusSlider.Value);
+        work.Glass = GlassSwitch.IsChecked == true;
+        work.GlassTint = Math.Round(TintSlider.Value) / 100.0;
+        work.GlassRefraction = RefractionSwitch.IsChecked == true;
         work.Layout = LayoutV.IsChecked == true ? "vertical" : "horizontal";
         work.CheckUpdates = AutoUpdateSwitch.IsChecked == true;
         work.Monitor = MonitorCombo.SelectedIndex - 1;
