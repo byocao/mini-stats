@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.0 - 2026-11-28
+
+### Added
+- **Two-row layout** (`layout=two-rows`): the metrics are split over two rows with aligned columns - shorter than
+  one long row, wider than the vertical list. Pick *Two rows* under **Settings → Appearance → Layout**.
+
 ## Unreleased
 
 ### Added
