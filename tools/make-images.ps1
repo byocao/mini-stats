@@ -106,6 +106,7 @@ $layouts = @(
     @('Everything', 'items=fps,cpu,ram,gpu,vram,gputemp', 'fps=165,cpu=31,ram=58,gpu=94,vram=7.2,temp=68'),
     @('Memory in GB', 'items=fps,cpu,ramgb,gpu', 'fps=60,cpu=12,ram=61,ramused=19.6,gpu=41'),
     @('Just FPS', 'items=fps', 'fps=240'),
+    @('Two rows', "layout=two-rows`nitems=fps,cpu,ram,gpu,vram,gputemp", 'fps=144,cpu=23,ram=61,gpu=87,vram=6.4,temp=64'),
     @('Vertical', "layout=vertical`nitems=fps,cpu,ram,gpu,vram,gputemp", 'fps=144,cpu=23,ram=61,gpu=87,vram=6.4,temp=64')
 )
 $imgs = @(); foreach ($l in $layouts) { $imgs += , (Render ('layout-' + $l[0].Replace(' ', '')) ($base + "`n" + $l[1]) $l[2]) }
