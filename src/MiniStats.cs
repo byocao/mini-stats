@@ -165,7 +165,7 @@ class Config
     public bool Glass = false;               // Liquid Glass look: the desktop shows through blurred (Opacity is not used)
     public double GlassTint = 0.35;          // how much of the background colour lies over the blur (0 = clear glass)
     public bool GlassRefraction = false;     // real refraction: the edges bend what is behind (hides the bar from screen capture)
-    public string Layout = "horizontal";     // horizontal = one row | vertical = one metric per line
+    public string Layout = "horizontal";     // horizontal = one row | two-rows = metrics split over two rows | vertical = one metric per line
     public bool CheckUpdates = true;         // look for new GitHub releases in the background
     public int Margin = 10;
     public string Anchor = "bottom-right";   // top-left | top-right | bottom-left | bottom-right | custom
@@ -221,6 +221,17 @@ class Config
         return Monitor >= 0 && Monitor < all.Length ? all[Monitor] : Screen.PrimaryScreen;
     }
 
+    public static readonly string[] Layouts = { "horizontal", "two-rows", "vertical" };
+
+    // accepts horizontal | two-rows (also "2rows", "two_rows", "rows") | vertical; anything else = horizontal
+    public static string ParseLayout(string v)
+    {
+        var s = (v ?? "").Trim().ToLowerInvariant().Replace("_", "-");
+        if (s == "vertical") return "vertical";
+        if (s == "two-rows" || s == "2rows" || s == "2-rows" || s == "tworows" || s == "rows") return "two-rows";
+        return "horizontal";
+    }
+
     public Config Clone()
     {
         var c = (Config)MemberwiseClone();
@@ -258,7 +269,7 @@ class Config
                     case "glass": Glass = v.ToLowerInvariant() == "true" || v == "1"; break;
                     case "glass_tint": GlassTint = Math.Max(0, Math.Min(1, double.Parse(v, CultureInfo.InvariantCulture))); break;
                     case "glass_refraction": GlassRefraction = v.ToLowerInvariant() == "true" || v == "1"; break;
-                    case "layout": Layout = v.ToLowerInvariant() == "vertical" ? "vertical" : "horizontal"; break;
+                    case "layout": Layout = ParseLayout(v); break;
                     case "check_updates": CheckUpdates = v.ToLowerInvariant() != "false" && v != "0"; break;
                     case "margin": Margin = int.Parse(v); break;
                     case "anchor": if (Array.IndexOf(Anchors, v.ToLowerInvariant()) >= 0) { Anchor = v.ToLowerInvariant(); anchorSeen = true; } break;
@@ -300,7 +311,7 @@ class Config
         sb.AppendLine("#   glass_refraction: the glass edges bend what is behind, like WacOS / macOS Tahoe.");
         sb.AppendLine("#     MiniStats then does not appear in screenshots or recordings (it has to read the screen under itself).");
         sb.AppendLine("glass_refraction=" + (GlassRefraction ? "true" : "false"));
-        sb.AppendLine("# layout: horizontal (one row) or vertical (one metric per line)");
+        sb.AppendLine("# layout: horizontal (one row), two-rows (metrics split over two rows) or vertical (one metric per line)");
         sb.AppendLine("layout=" + Layout);
         sb.AppendLine("background=" + Hex(Back));
         foreach (var kv in Colors) sb.AppendLine("color_" + kv.Key + "=" + Hex(kv.Value));
@@ -383,12 +394,13 @@ class Painter : IDisposable
     public const int VPadX = 12, VPadY = 8, VColumnGap = 14, VRowGap = 3;
     public Font LabelFont, ValueFont;
     float pxPerPt;
-    readonly bool vertical;
+    readonly bool vertical, twoRows;
 
     public Painter(Config cfg, float pixelsPerPoint)
     {
         pxPerPt = pixelsPerPoint;
         vertical = cfg.Layout == "vertical";
+        twoRows = cfg.Layout == "two-rows";
         ValueFont = new Font(cfg.FontName, cfg.FontSize * pxPerPt, FontStyle.Bold, GraphicsUnit.Pixel);
         LabelFont = new Font(cfg.FontName, cfg.FontSize * 0.78f * pxPerPt, FontStyle.Regular, GraphicsUnit.Pixel);
     }
@@ -412,8 +424,36 @@ class Painter : IDisposable
         }
     }
 
+    // two-row layout: the metrics fill the first row, then the second (first row gets the extra one when odd);
+    // every column is as wide as its widest caption and value so the two rows line up
+    void Grid(List<Part> parts, out int cols, out int[] labelW, out int[] valueW, out int rowH)
+    {
+        cols = Math.Max(1, (parts.Count + 1) / 2);
+        labelW = new int[cols]; valueW = new int[cols]; rowH = 0;
+        for (int i = 0; i < parts.Count; i++)
+        {
+            var p = parts[i];
+            int c = i % cols;
+            var l = M(p.Label, LabelFont);
+            var v = M(p.Template, ValueFont);
+            var va = M(p.Value, ValueFont);
+            labelW[c] = Math.Max(labelW[c], l.Width);
+            valueW[c] = Math.Max(valueW[c], Math.Max(v.Width, va.Width));
+            rowH = Math.Max(rowH, Math.Max(l.Height, v.Height));
+        }
+    }
+
     public Size Measure(List<Part> parts)
     {
+        if (twoRows)
+        {
+            int cols, rowH; int[] labelW, valueW;
+            Grid(parts, out cols, out labelW, out valueW, out rowH);
+            int width = 2 * S(VPadX) + (cols - 1) * S(VColumnGap);
+            for (int c = 0; c < cols; c++) width += labelW[c] + S(LabelGap) + valueW[c];
+            int rows = parts.Count > cols ? 2 : 1;
+            return new Size(width, 2 * S(PadY + 2) + rows * rowH + (rows - 1) * S(VRowGap));
+        }
         if (vertical)
         {
             int labelW, valueW, rowH;
@@ -440,7 +480,26 @@ class Painter : IDisposable
     {
         Color labelColor = cfg.ColorOf("label");
         const TextFormatFlags flags = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
-        if (vertical)
+        if (twoRows)
+        {
+            int cols, rowH; int[] labelW, valueW;
+            Grid(parts, out cols, out labelW, out valueW, out rowH);
+            var colX = new int[cols];
+            int x = S(VPadX);
+            for (int c = 0; c < cols; c++) { colX[c] = x; x += labelW[c] + S(LabelGap) + valueW[c] + S(VColumnGap); }
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var p = parts[i];
+                int c = i % cols, row = i / cols;
+                int y = S(PadY + 2) + row * (rowH + S(VRowGap));
+                var l = M(p.Label, LabelFont);
+                var va = M(p.Value, ValueFont);
+                int valueRight = colX[c] + labelW[c] + S(LabelGap) + valueW[c];
+                TextRenderer.DrawText(g, p.Label, LabelFont, new Point(colX[c], y + (rowH - l.Height) / 2 + S(1)), labelColor, cfg.Back, flags);
+                TextRenderer.DrawText(g, p.Value, ValueFont, new Point(valueRight - va.Width, y + (rowH - va.Height) / 2), cfg.ColorOf(p.ColorKey), cfg.Back, flags);
+            }
+        }
+        else if (vertical)
         {
             int labelW, valueW, rowH;
             Columns(parts, out labelW, out valueW, out rowH);
