@@ -40,11 +40,13 @@ class FakeHost : ISettingsHost
     public int UpdateStarts;
     public void StartUpdate() { UpdateStarts++; }
 
-    public FakeHost()
+    public FakeHost() : this(new Version(1, 2, 0)) { }
+
+    public FakeHost(Version current)
     {
-        Updater = new Updater(new Version(1, 2, 0));
+        Updater = new Updater(current);
         Updater.GetText = delegate (string url, string accept) { throw new System.Net.WebException("offline (self-test)"); };
-        Updater.Simulate(UpdateState.UpToDate, SampleRelease(new Version(1, 2, 0)), 0);
+        Updater.Simulate(UpdateState.UpToDate, SampleRelease(current), 0);
     }
 
     public static UpdateInfo SampleRelease(Version v)
@@ -85,9 +87,11 @@ partial class SettingsWindow
     public static int Shots(string dir, double scale)
     {
         Directory.CreateDirectory(dir);
-        var demo = new FakeHost();
+        // screenshots show the real version, with the next minor release waiting
+        var current = Version.Parse(System.Windows.Forms.Application.ProductVersion);
+        var demo = new FakeHost(current);
         // show the update experience in the screenshots: a newer release is waiting
-        demo.Updater.Simulate(UpdateState.Available, FakeHost.SampleRelease(new Version(1, 3, 0)), 0);
+        demo.Updater.Simulate(UpdateState.Available, FakeHost.SampleRelease(new Version(current.Major, current.Minor + 1, 0)), 0);
         var w = Offscreen(demo);
         if (scale <= 0) scale = w.DpiScale(); // same scale the live preview was rendered at -> pixel-exact
         var root = (FrameworkElement)w.Win.Content;
@@ -189,6 +193,13 @@ partial class SettingsWindow
             check("vertical preview is taller than the row", f.PreviewImage.Height > rowHeight * 2 && f.PreviewCard.Height >= f.PreviewImage.Height);
             f.LayoutH.IsChecked = true; Pump();
             check("switching back to horizontal previews", host.LastPreview.Layout == "horizontal");
+            double rowWidth = f.PreviewImage.Width;
+            f.LayoutT.IsChecked = true; Pump();
+            check("two-row layout previews", host.LastPreview.Layout == "two-rows");
+            check("two rows are narrower and taller than one row", f.PreviewImage.Width < rowWidth * 0.8 && f.PreviewImage.Height > rowHeight * 1.5);
+            check("layout names are parsed leniently",
+                Config.ParseLayout("two-rows") == "two-rows" && Config.ParseLayout("2rows") == "two-rows" && Config.ParseLayout("Two_Rows") == "two-rows"
+                && Config.ParseLayout("VERTICAL") == "vertical" && Config.ParseLayout("whatever") == "horizontal");
             f.LayoutV.IsChecked = true; Pump();
             f.FontSizeSlider.Value = 12.5; Pump();
             check("text size previews", Math.Abs(host.LastPreview.FontSize - 12.5f) < 0.01 && f.FontSizeText.Text == "12.5 pt");

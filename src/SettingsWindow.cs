@@ -91,7 +91,7 @@ partial class SettingsWindow
     ComboBox FontCombo, MonitorCombo;
     Popup ColorPopup;
     TextBox HexBox;
-    RadioButton CornerTL, CornerTR, CornerBL, CornerBR, LayoutH, LayoutV;
+    RadioButton CornerTL, CornerTR, CornerBL, CornerBR, LayoutH, LayoutT, LayoutV;
     Border PreviewCard;
     // updates
     Border UpdatePill, UpdBadge, UpdNotesBox;
@@ -137,7 +137,7 @@ partial class SettingsWindow
         Palette = E<WrapPanel>("Palette"); HexBox = E<TextBox>("HexBox"); SystemPickerBtn = E<Button>("SystemPickerBtn");
         MonitorCombo = E<ComboBox>("MonitorCombo"); ScreenMock = E<Border>("ScreenMock"); CustomBadge = E<Border>("CustomBadge");
         CornerTL = E<RadioButton>("CornerTL"); CornerTR = E<RadioButton>("CornerTR"); CornerBL = E<RadioButton>("CornerBL"); CornerBR = E<RadioButton>("CornerBR");
-        LayoutH = E<RadioButton>("LayoutH"); LayoutV = E<RadioButton>("LayoutV"); PreviewCard = E<Border>("PreviewCard");
+        LayoutH = E<RadioButton>("LayoutH"); LayoutT = E<RadioButton>("LayoutT"); LayoutV = E<RadioButton>("LayoutV"); PreviewCard = E<Border>("PreviewCard");
         UpdatePill = E<Border>("UpdatePill"); UpdatePillTitle = E<TextBlock>("UpdatePillTitle"); UpdatePillText = E<TextBlock>("UpdatePillText");
         UpdatePillProgress = E<ProgressBar>("UpdatePillProgress"); UpdatePillBtn = E<Button>("UpdatePillBtn"); UpdatePillBtnText = E<TextBlock>("UpdatePillBtnText");
         UpdBadge = E<Border>("UpdBadge"); UpdBadgeText = E<TextBlock>("UpdBadgeText"); UpdStatus = E<TextBlock>("UpdStatus");
@@ -260,6 +260,7 @@ partial class SettingsWindow
         MonitorCombo.SelectionChanged += delegate { UpdateScreenMock(); OnChanged(); };
 
         LayoutH.Checked += delegate { OnChanged(); };
+        LayoutT.Checked += delegate { OnChanged(); };
         LayoutV.Checked += delegate { OnChanged(); };
         foreach (var rb in new[] { CornerTL, CornerTR, CornerBL, CornerBR })
             rb.Checked += delegate { if (loading) return; CustomBadge.Visibility = Visibility.Collapsed; OnChanged(); };
@@ -356,7 +357,7 @@ partial class SettingsWindow
         TintSlider.Value = Clamp(Math.Round(work.GlassTint * 100), 0, 100);
         RefractionSwitch.IsChecked = work.GlassRefraction;
         SyncGlassControls();
-        (work.Layout == "vertical" ? LayoutV : LayoutH).IsChecked = true;
+        (work.Layout == "vertical" ? LayoutV : work.Layout == "two-rows" ? LayoutT : LayoutH).IsChecked = true;
         RefreshColors();
 
         MonitorCombo.SelectedIndex = work.Monitor >= 0 && work.Monitor + 1 < MonitorCombo.Items.Count ? work.Monitor + 1 : 0;
@@ -402,7 +403,7 @@ partial class SettingsWindow
         work.Glass = GlassSwitch.IsChecked == true;
         work.GlassTint = Math.Round(TintSlider.Value) / 100.0;
         work.GlassRefraction = RefractionSwitch.IsChecked == true;
-        work.Layout = LayoutV.IsChecked == true ? "vertical" : "horizontal";
+        work.Layout = LayoutV.IsChecked == true ? "vertical" : LayoutT.IsChecked == true ? "two-rows" : "horizontal";
         work.CheckUpdates = AutoUpdateSwitch.IsChecked == true;
         work.Monitor = MonitorCombo.SelectedIndex - 1;
         string corner = CheckedCorner();
