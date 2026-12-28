@@ -43,7 +43,7 @@ of the way.
 - **One-click updates**: MiniStats notices new releases on its own, and *Update now* downloads, verifies
   (SHA-256) and installs them, then restarts — no trip to GitHub.
 - **Multi-monitor aware**: dock to any corner of any display, per-monitor DPI aware.
-- **Featherweight**: around 0.5 % CPU on a typical gaming PC and ~15 MB of RAM in use, a single ~180 KB `.exe`
+- **Featherweight**: around 0.5 % CPU on a typical gaming PC and ~15 MB of RAM in use, a single ~240 KB `.exe`
   built on the .NET Framework that already ships with Windows.
 
 <p align="center"><img src="docs/images/layouts.png" alt="Layouts" width="100%"></p>

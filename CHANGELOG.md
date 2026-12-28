@@ -5,10 +5,6 @@
 ### Added
 - **Two-row layout** (`layout=two-rows`): the metrics are split over two rows with aligned columns - shorter than
   one long row, wider than the vertical list. Pick *Two rows* under **Settings → Appearance → Layout**.
-
-## Unreleased
-
-### Added
 - **Liquid Glass** look (*Appearance › Liquid Glass*, `glass=true`): Windows blurs whatever is behind the bar, a
   light tint of the background colour lies over it (*Glass tint*, `glass_tint`), and a thin specular rim — bright
   from the top-left, a faint reflection at the bottom-right — follows the rounded corners, after the WacOS / macOS
